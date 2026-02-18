@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ARDA VİZE - Kuyumcu Hesap</title>
+
+  <style>
+    body{margin:0;font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#111,#1a1a1a);color:#fff;overflow-x:hidden}
+    body::before{content:"ARDA VIZE";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:120px;font-weight:900;color:rgba(212,175,55,0.06);white-space:nowrap;pointer-events:none}
+    .container{max-width:520px;margin:40px auto;padding:20px}
+    h1{text-align:center;color:#d4af37;margin:0 0 6px;letter-spacing:2px}
+    .subtitle{text-align:center;color:#aaa;font-size:14px;margin:0 0 18px}
+    label{display:block;margin-top:14px;margin-bottom:6px;font-weight:600}
+    select,input{width:100%;padding:12px;border-radius:8px;border:none;background:#222;color:#fff;font-size:15px;box-sizing:border-box}
+    button{width:100%;margin-top:18px;padding:14px;background:#d4af37;color:#000;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:.25s}
+    button:hover{background:#c19b2c}
+    .box{margin-top:12px;border:1px solid rgba(212,175,55,.25);background:rgba(0,0,0,.15);border-radius:12px;padding:12px}
+    .row{display:flex;gap:10px}
+    .row>div{flex:1}
+    .results{display:flex;gap:10px;margin-top:18px}
+    .card{flex:1;background:#1b1b1b;border:1px solid #d4af37;border-radius:12px;padding:15px;text-align:center}
+    .card h3{margin:0;font-size:13px;color:#aaa;letter-spacing:.5px}
+    .price{font-size:22px;font-weight:800;margin-top:8px;color:#d4af37}
+    .detail{margin-top:12px;font-size:13px;color:#888;text-align:center;line-height:1.35}
+    .hidden{display:none}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid rgba(212,175,55,.35);color:#d4af37;font-size:12px;margin-top:10px}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>ARDA VİZE</h1>
+    <div class="subtitle">Alış / Satış Hesap Sistemi</div>
+    <div class="pill">Kural (şimdilik): Satış = baz + 45₺ • Alış = baz − 45₺ (adet başına)</div>
+
+    <label>Hesap Tipi</label>
+    <select id="mode">
+      <option value="ziynet">Ziynet</option>
+      <option value="gramli">Bilezik / Kolye (Gram bazlı)</option>
+    </select>
+
+    <!-- ZİYNET -->
+    <div class="box" id="ziynetBox">
+      <label>Ziynet Ürün</label>
+      <select id="ziynetProduct"></select>
+
+      <div class="row">
+        <div>
+          <label>Adet</label>
+          <input id="qtyZiynet" type="number" inputmode="numeric" min="1" value="1" />
+        </div>
+        <div id="ziynetInfoBox" class="hidden">
+          <label>Bilgi</label>
+          <input id="ziynetInfo" type="text" readonly />
+        </div>
+      </div>
+
+      <!-- Ziynet: direkt fiyat -->
+      <div id="ziynetDirectBox">
+        <label>Toptancı Fiyatı (₺) (1 adet)</label>
+        <input id="ziynetDirectPrice" type="number" inputmode="decimal" placeholder="Örn: 12500" />
+      </div>
+
+      <!-- Ziynet: sabit gramlı ürünler -->
+      <div id="ziynetGramBox" class="hidden">
+        <div class="row">
+          <div>
+            <label>Gram (sabit) (1 adet)</label>
+            <input id="ziynetFixedGrams" type="text" readonly />
+          </div>
+          <div>
+            <label>Ayar</label>
+            <input id="ziynetKarat" type="text" readonly />
+          </div>
+        </div>
+
+        <label>Toptancı Gram Fiyatı (₺/gr) — seçilen ayar için</label>
+        <input id="ziynetPerGramPrice" type="number" inputmode="decimal" placeholder="Örn: 2450" />
+      </div>
+    </div>
+
+    <!-- BİLEZİK / KOLYE (Gram bazlı) -->
+    <div class="box hidden" id="gramliBox">
+      <label>Ürün</label>
+      <select id="productGram">
+        <option value="bilezik">Bilezik</option>
+        <option value="kolye">Kolye</option>
+        <option value="zincir">Zincir</option>
+        <option value="yuzuk">Yüzük</option>
+        <option value="diger">Diğer (gram bazlı)</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>Ayar</label>
+          <select id="karat">
+            <option value="24">24 ayar</option>
+            <option value="22">22 ayar</option>
+            <option value="14">14 ayar</option>
+            <option value="8">8 ayar</option>
+          </select>
+        </div>
+        <div>
+          <label>Gram (1 adet)</label>
+          <input id="grams" type="number" inputmode="decimal" placeholder="Örn: 10.25" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Adet</label>
+          <input id="qtyGramli" type="number" inputmode="numeric" min="1" value="1" />
+        </div>
+        <div>
+          <label>Toptancı Gram Fiyatı (₺/gr)</label>
+          <input id="wholesalePerGram" type="number" inputmode="decimal" placeholder="Örn: 2450" />
+        </div>
+      </div>
+    </div>
+
+    <button id="btn">Hesapla</button>
+
+    <div class="results">
+      <div class="card">
+        <h3>ALIŞ (TOPLAM)</h3>
+        <div class="price" id="buy">-</div>
+      </div>
+      <div class="card">
+        <h3>SATIŞ (TOPLAM)</h3>
+        <div class="price" id="sell">-</div>
+      </div>
+    </div>
+
+    <div class="detail" id="detail"></div>
+  </div>
+
+<script>
+  const RULE = { sellDelta: 45, buyDelta: -45 };
+
+  const ZIYNET_PRODUCTS = [
+    // Ziynet (direct fiyat)
+    { id:"ceyrek_altin", name:"Çeyrek Altın", type:"direct" },
+    { id:"yarim_altin",  name:"Yarım Altın",  type:"direct" },
+    { id:"tam_altin",    name:"Tam Altın",    type:"direct" },
+    { id:"ata_altin",    name:"Ata Altın",    type:"direct" },
+    { id:"resat_altin",  name:"Reşat Altın",  type:"direct" },
+    { id:"ata_besli",    name:"Ata Beşli",    type:"direct" },
+    { id:"resat_besli",  name:"Reşat Beşli",  type:"direct" },
+
+    // Gramlar da Ziynet (fixed gram)
+    { id:"g22_1",   name:"22 Ayar Gram",          type:"fixedGram", grams:1.00,  karat:22 },
+    { id:"g24_1",   name:"24 Ayar Gram",          type:"fixedGram", grams:1.00,  karat:24 },
+    { id:"g22_05",  name:"22 Ayar Yarım Gram",    type:"fixedGram", grams:0.50,  karat:22 },
+    { id:"g24_05",  name:"24 Ayar Yarım Gram",    type:"fixedGram", grams:0.50,  karat:24 },
+    { id:"g_025",   name:"Çeyrek Gram (0.25)",    type:"fixedGram", grams:0.25,  karat:"-" },
+    { id:"g_010",   name:"0.10 Gram",             type:"fixedGram", grams:0.10,  karat:"-" }
+  ];
+
+  function fmtTRY(n){
+    return n.toLocaleString("tr-TR",{ style:"currency", currency:"TRY" });
+  }
+
+  function resetOutput(){
+    document.getElementById("buy").textContent = "-";
+    document.getElementById("sell").textContent = "-";
+    document.getElementById("detail").textContent = "";
+  }
+
+  function setModeUI(){
+    const mode = document.getElementById("mode").value;
+    document.getElementById("ziynetBox").classList.toggle("hidden", mode !== "ziynet");
+    document.getElementById("gramliBox").classList.toggle("hidden", mode !== "gramli");
+    resetOutput();
+  }
+
+  function fillZiynetDropdown(){
+    const sel = document.getElementById("ziynetProduct");
+    sel.innerHTML = "";
+    for(const p of ZIYNET_PRODUCTS){
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.name;
+      sel.appendChild(opt);
+    }
+  }
+
+  function getZiynetSelected(){
+    const id = document.getElementById("ziynetProduct").value;
+    return ZIYNET_PRODUCTS.find(p => p.id === id);
+  }
+
+  function setZiynetInputs(){
+    const p = getZiynetSelected();
+    const directBox = document.getElementById("ziynetDirectBox");
+    const gramBox   = document.getElementById("ziynetGramBox");
+    const infoBox   = document.getElementById("ziynetInfoBox");
+    const info      = document.getElementById("ziynetInfo");
+
+    if(p.type === "direct"){
+      directBox.classList.remove("hidden");
+      gramBox.classList.add("hidden");
+      infoBox.classList.add("hidden");
+    } else {
+      directBox.classList.add("hidden");
+      gramBox.classList.remove("hidden");
+      document.getElementById("ziynetFixedGrams").value = String(p.grams);
+      document.getElementById("ziynetKarat").value = String(p.karat);
+      infoBox.classList.remove("hidden");
+      info.value = `1 adet = ${p.grams}gr`;
+      if(p.karat !== "-") info.value += ` • ${p.karat} ayar`;
+    }
+    resetOutput();
+  }
+
+  function getQty(id){
+    const q = Number(document.getElementById(id).value);
+    if(!q || q <= 0) return 1;
+    return Math.floor(q);
+  }
+
+  function calc(){
+    const mode = document.getElementById("mode").value;
+
+    let basePerItem = 0; // 1 adet baz
+    let title = "";
+    let qty = 1;
+
+    if(mode === "ziynet"){
+      const p = getZiynetSelected();
+      qty = getQty("qtyZiynet");
+      title = p.name;
+
+      if(p.type === "direct"){
+        const w = Number(document.getElementById("ziynetDirectPrice").value);
+        if(!w || w <= 0){ alert("Ziynet için toptancı fiyatını gir (0'dan büyük)."); return; }
+        basePerItem = w;
+      } else {
+        const perGram = Number(document.getElementById("ziynetPerGramPrice").value);
+        if(!perGram || perGram <= 0){ alert("Ziynet (gram) için toptancı gram fiyatını gir (0'dan büyük)."); return; }
+        basePerItem = p.grams * perGram;
+        title = `${p.name} • ${p.grams}gr`;
+        if(p.karat !== "-") title += ` • ${p.karat} ayar`;
+      }
+    } else {
+      qty = getQty("qtyGramli");
+      const productText = document.getElementById("productGram").selectedOptions[0].text;
+      const karatText   = document.getElementById("karat").selectedOptions[0].text;
+      const grams       = Number(document.getElementById("grams").value);
+      const perGram     = Number(document.getElementById("wholesalePerGram").value);
+
+      if(!grams || grams <= 0){ alert("Gram gir (0'dan büyük)."); return; }
+      if(!perGram || perGram <= 0){ alert("Toptancı gram fiyatını gir (0'dan büyük)."); return; }
+
+      basePerItem = grams * perGram;
+      title = `${productText} • ${karatText} • ${grams}gr`;
+    }
+
+    // adet başına +45/-45
+    const sellPerItem = basePerItem + RULE.sellDelta;
+    const buyPerItem  = basePerItem + RULE.buyDelta;
+
+    const sellTotal = sellPerItem * qty;
+    const buyTotal  = buyPerItem * qty;
+
+    document.getElementById("sell").textContent = fmtTRY(sellTotal);
+    document.getElementById("buy").textContent  = fmtTRY(buyTotal);
+
+    document.getElementById("detail").textContent =
+      `${title} | Adet: ${qty} | 1 Adet Baz: ${fmtTRY(basePerItem)} | 1 Adet Alış: ${fmtTRY(buyPerItem)} | 1 Adet Satış: ${fmtTRY(sellPerItem)}`;
+  }
+
+  // Init
+  fillZiynetDropdown();
+  setZiynetInputs();
+  setModeUI();
+
+  document.getElementById("mode").addEventListener("change", setModeUI);
+  document.getElementById("ziynetProduct").addEventListener("change", setZiynetInputs);
+  document.getElementById("btn").addEventListener("click", calc);
+</script>
+</body>
+</html>
